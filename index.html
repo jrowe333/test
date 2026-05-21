@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Simple Chromebook hardware diagnostics.">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <title>Device Diagnostics — Chromebook Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="CSS/master.css">
+    <link rel="stylesheet" href="CSS/home.css">
+    <link rel="stylesheet" href="CSS/camera-test.css">
+    <link rel="stylesheet" href="CSS/microphone-test.css">
+    <link rel="stylesheet" href="CSS/mouse-test.css">
+    <link rel="stylesheet" href="CSS/keyboard-test.css">
+    <link rel="stylesheet" href="CSS/touch-test.css">
+    <link rel="stylesheet" href="CSS/pixel-test.css">
+    <link rel="stylesheet" href="CSS/stress-test.css">
+    <link rel="stylesheet" href="CSS/network-test.css">
+
+    <style>
+        /* Modern Premium Dark Theme */
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 24px;
+        }
+
+        .app-header {
+            max-width: 1400px;
+            margin: 0 auto 32px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .status-pill {
+            font-size: 0.85rem;
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-weight: 500;
+            border: 1px solid #334155;
+        }
+
+        /* Clean Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 20px;
+            margin-top: 0;
+            letter-spacing: 0.3px;
+        }
+
+        /* Responsive Grid Columns */
+        .col-4 { grid-column: span 4; }
+        .col-5 { grid-column: span 5; }
+        .col-7 { grid-column: span 7; }
+        .col-8 { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+
+        @media (max-width: 1024px) {
+            .col-4, .col-5, .col-7, .col-8, .col-12 { grid-column: span 12; }
+        }
+
+        /* Elegant Premium Dark Buttons */
+        .pixel-btn, .stress-btn, .network-btn {
+            width: 100%;
+            background: #1f2937;
+            border: 1px solid #374151;
+            color: #e5e7eb;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.15s ease;
+        }
+
+        .pixel-btn:hover, .network-btn:hover {
+            background: #6366f1;
+            color: #ffffff;
+            border-color: #6366f1;
+        }
+
+        .stress-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        /* Keyboard Dark Theme Integration Styling */
+        .keyboard {
+            background: transparent !important;
+            padding: 0 !important;
+        }
+        
+        .key {
+            background: #1f2937 !important;
+            border: 1px solid #374151 !important;
+            color: #d1d5db !important;
+            border-radius: 6px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 500 !important;
+        }
+
+        .key.pressed {
+            background: #6366f1 !important;
+            color: #ffffff !important;
+            border-color: #6366f1 !important;
+        }
+
+        .key.tested {
+            background: rgba(16, 185, 129, 0.15) !important;
+            color: #10b981 !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+        }
+    </style>
+
+    <script src="JS/analytics.js" defer></script>
+    <script src="JS/navigation.js" defer></script>
+    <script src="JS/cameras.js" defer></script>
+    <script src="JS/microphone.js" defer></script>
+    <script src="JS/sound.js" defer></script>
+    <script src="JS/touch.js" defer></script>
+    <script src="JS/pixel.js" defer></script>
+    <script src="JS/stress.js" defer></script>
+    <script src="JS/network.js" defer></script>
+</head>
+<body>
+
+    <div id="questionBanner" class="question-banner" style="display: none;">
+        <button id="closeBannerButton" class="close-banner-button">&times;</button>
+        <div id="questionText" class="question-text"></div>
+        <div id="answerOptions" class="answer-options"></div>
+    </div>
+
+    <noscript>
+        <div id="javascript-disabled-message" style="background-color: #7f1d1d; border: 1px solid #b91c1c; padding: 12px; text-align: center; margin-bottom: 20px; border-radius: 8px; color: #fca5a5;">
+            Please enable JavaScript in your browser settings to run these hardware tests.
+        </div>
+    </noscript>
+
+    <header class="app-header">
+        <h1>Chromebook Diagnostics</h1>
+        <div class="status-pill">Ready to Test</div>
+    </header>
+
+    <main class="dashboard-grid">
+        
+        <section class="panel col-4">
+            <h2 class="panel-title">Microphone Test</h2>
+            <div id="micTestContainer" class="mic-grid"></div>
+        </section>
+
+        <section class="panel col-8">
+            <h2 class="panel-title">Camera & Sound Test</h2>
+            <div id="cameraGrid" class="camera-grid" style="display: none;"></div>
+            <div class="sound-container test-container" style="margin-top: 20px;">
+                <div id="soundTestContainer" class="sound-grid"></div>
+            </div>
+        </section>
+
+        <section class="panel col-5">
+            <h2 class="panel-title">Touchpad & Mouse Test</h2>
+            <div id="mouseTestContainer" class="mouse-grid">
+                <div class="mouse-visualization">
+                    <div class="graph"><canvas id="mouseGraph"></canvas></div>
+                    <div class="graph"><canvas id="mouseDelta"></canvas></div>
+                    <div class="graph"><canvas id="mouseRelativePosition"></canvas></div>
+                </div>
+                <div class="click-test-section" style="margin-top: 20px;">
+                    <div class="click-counters" style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <div class="click-counter left-click" style="flex: 1; background: #1f2937; padding: 12px; border-radius: 8px; border: 1px solid #374151;">
+                            <span class="counter-label" style="font-size: 0.85rem; color: #9ca3af; display: block; margin-bottom: 4px;">Left Clicks</span>
+                            <span class="counter-value" id="leftClickCount" style="color: #ffffff; font-weight: 700; font-size: 1.4rem;">0</span>
+                        </div>
+                        <div class="click-counter right-click" style="flex: 1; background: #1f2937; padding: 12px; border-radius: 8px; border: 1px solid #374151;">
+                            <span class="counter-label" style="font-size: 0.85rem; color: #9ca3af; display: block; margin-bottom: 4px;">Right Clicks</span>
+                            <span class="counter-value" id="rightClickCount" style="color: #ffffff; font-weight: 700; font-size: 1.4rem;">0</span>
+                        </div>
+                    </div>
+                    <div class="click-test-area" id="clickTestArea" style="border: 2px dashed #4b5563; padding: 32px; text-align: center; border-radius: 8px; cursor: pointer; background: #1f2937;">
+                        <div class="click-instruction" style="font-size: 0.9rem; color: #9ca3af;">Click inside this box to test buttons</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel col-7">
+            <h2 class="panel-title">Keyboard Test</h2>
+            <div class="keyboard-container">
+                <div class="keyboard">
+                    <div class="keyboard-row function-row">
+                        <div class="key function" data-key="Escape" style="font-size: 10px;">ESC</div>
+                        <div class="key function" data-key="BrowserBack" style="font-size: 10px;">BACK</div>
+                        <div class="key function" data-key="BrowserRefresh" style="font-size: 10px;">REFRESH</div>
+                        <div class="key function" data-key="DisplayToggleFullScreen" style="font-size: 9px;">FULLSCREEN</div>
+                        <div class="key function" data-key="ViewToggle" style="font-size: 9px;">MULTI-TASK</div>
+                        <div class="key function" data-key="BrightnessDown" style="font-size: 9px;">BRIGHTNESS -</div>
+                        <div class="key function" data-key="BrightnessUp" style="font-size: 9px;">BRIGHTNESS +</div>
+                        <div class="key function" data-key="AudioVolumeMute" style="font-size: 10px;">MUTE</div>
+                        <div class="key function" data-key="AudioVolumeDown" style="font-size: 9px;">VOLUME -</div>
+                        <div class="key function" data-key="AudioVolumeUp" style="font-size: 9px;">VOLUME +</div>
+                        <div class="key function" data-key="Power" style="font-size: 10px;">POWER</div>
+                    </div>
+                    <div class="keyboard-row number-row">
+                        <div class="key" data-key="Backquote">`<br>~</div>
+                        <div class="key" data-key="Digit1">1<br>!</div>
+                        <div class="key" data-key="Digit2">2<br>@</div>
+                        <div class="key" data-key="Digit3">3<br>#</div>
+                        <div class="key" data-key="Digit4">4<br>$</div>
+                        <div class="key" data-key="Digit5">5<br>%</div>
+                        <div class="key" data-key="Digit6">6<br>^</div>
+                        <div class="key" data-key="Digit7">7<br>&</div>
+                        <div class="key" data-key="Digit8">8<br>*</div>
+                        <div class="key" data-key="Digit9">9<br>(</div>
+                        <div class="key" data-key="Digit0">0<br>)</div>
+                        <div class="key" data-key="Minus">-<br>_</div>
+                        <div class="key" data-key="Equal">=<br>+</div>
+                        <div class="key modifier" data-key="Backspace">BACKSPACE</div>
+                    </div>
+                    <div class="keyboard-row qwerty-row">
+                        <div class="key modifier" data-key="Tab">TAB</div>
+                        <div class="key" data-key="KeyQ">Q</div>
+                        <div class="key" data-key="KeyW">W</div>
+                        <div class="key" data-key="KeyE">E</div>
+                        <div class="key" data-key="KeyR">R</div>
+                        <div class="key" data-key="KeyT">T</div>
+                        <div class="key" data-key="KeyY">Y</div>
+                        <div class="key" data-key="KeyU">U</div>
+                        <div class="key" data-key="KeyI">I</div>
+                        <div class="key" data-key="KeyO">O</div>
+                        <div class="key" data-key="KeyP">P</div>
+                        <div class="key" data-key="BracketLeft">[<br>{</div>
+                        <div class="key" data-key="BracketRight">]<br>}</div>
+                        <div class="key modifier" data-key="Backslash">\<br>|</div>
+                    </div>
+                    <div class="keyboard-row asdf-row">
+                        <div class="key modifier" data-key="MetaLeft">SEARCH</div>
+                        <div class="key" data-key="KeyA">A</div>
+                        <div class="key" data-key="KeyS">S</div>
+                        <div class="key" data-key="KeyD">D</div>
+                        <div class="key" data-key="KeyF">F</div>
+                        <div class="key" data-key="KeyG">G</div>
+                        <div class="key" data-key="KeyH">H</div>
+                        <div class="key" data-key="KeyJ">J</div>
+                        <div class="key" data-key="KeyK">K</div>
+                        <div class="key" data-key="KeyL">L</div>
+                        <div class="key" data-key="Semicolon">;<br>:</div>
+                        <div class="key" data-key="Quote">'<br>"</div>
+                        <div class="key modifier" data-key="Enter">ENTER</div>
+                    </div>
+                    <div class="keyboard-row zxcv-row">
+                        <div class="key modifier" data-key="ShiftLeft">SHIFT</div>
+                        <div class="key" data-key="KeyZ">Z</div>
+                        <div class="key" data-key="KeyX">X</div>
+                        <div class="key" data-key="KeyC">C</div>
+                        <div class="key" data-key="KeyV">V</div>
+                        <div class="key" data-key="KeyB">B</div>
+                        <div class="key" data-key="KeyN">N</div>
+                        <div class="key" data-key="KeyM">M</div>
+                        <div class="key" data-key="Comma">,<br>&lt;</div>
+                        <div class="key" data-key="Period">.<br>&gt;</div>
+                        <div class="key" data-key="Slash">/<br>?</div>
+                        <div class="key modifier" data-key="ShiftRight">SHIFT</div>
+                    </div>
+                    <div class="keyboard-row space-row">
+                        <div class="key modifier" data-key="ControlLeft">CTRL</div>
+                        <div class="key modifier" data-key="AltLeft">ALT</div>
+                        <div class="key space" data-key="Space">SPACE</div>
+                        <div class="key modifier" data-key="AltRight">ALT</div>
+                        <div class="key modifier" data-key="ControlRight">CTRL</div>
+                        <div class="space-arrow-cluster">
+                            <div></div>
+                            <div class="key arrow arrow-up" data-key="ArrowUp">↑</div>
+                            <div></div>
+                            <div class="key arrow arrow-left" data-key="ArrowLeft">←</div>
+                            <div class="key arrow arrow-down" data-key="ArrowDown">↓</div>
+                            <div class="key arrow arrow-right" data-key="ArrowRight">→</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel col-12">
+            <h2 class="panel-title">Touchscreen Test</h2>
+            <div id="touchTestContainer" class="touch-grid" style="display: block;"></div>
+        </section>
+
+        <section class="panel col-4">
+            <h2 class="panel-title">Screen Check</h2>
+            <button id="testPixelBtn" class="pixel-btn">Test Pixels</button>
+            <div id="pixelTestContainer" class="pixel-grid" style="margin-top: 12px;"></div>
+        </section>
+
+        <section class="panel col-4">
+            <h2 class="panel-title">Performance Check</h2>
+            <button id="testStressBtn" class="stress-btn">Run Performance Test</button>
+            <div id="stressTestContainer" class="stress-grid" style="margin-top: 12px;"></div>
+        </section>
+
+        <section class="panel col-4">
+            <h2 class="panel-title">Connection Check</h2>
+            <button id="testNetworkBtn" class="network-btn">Test Wi-Fi Speed</button>
+            <div id="networkTestContainer" class="network-grid" style="margin-top: 12px;"></div>
+        </section>
+
+    </main>
+
+    <script src="JS/sound.js" defer></script>
+    <script src="JS/mouse.js" defer></script>
+
+    <script>
+        let isSearchKeyPressed = false;
+
+        function findKeyElement(event) {
+            return document.querySelector(`.keyboard .key[data-key="${event.code}"]`);
+        }
+
+        // Try to capture layout controls before system overlay intercepts them
+        window.addEventListener('keydown', (e) => {
+            const keyEl = findKeyElement(e);
+            if (keyEl) {
+                e.preventDefault(); 
+                e.stopImmediatePropagation();
+                keyEl.classList.add('pressed');
+                
+                if (e.code === 'MetaLeft') {
+                    isSearchKeyPressed = true;
+                }
+            }
+        }, true);
+
+        window.addEventListener('keyup', (e) => {
+            const keyEl = findKeyElement(e);
+            if (keyEl) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                keyEl.classList.remove('pressed');
+                keyEl.classList.add('tested');
+                
+                if (e.code === 'MetaLeft') {
+                    isSearchKeyPressed = false;
+                }
+            }
+        }, true);
+
+        // Fail-safe: If ChromeOS still forces the overlay open, the browser window will lose focus.
+        // This instantly marks the search key as functional, and recovers the active test state.
+        window.addEventListener('blur', () => {
+            if (isSearchKeyPressed) {
+                const searchKeyEl = document.querySelector(`.keyboard .key[data-key="MetaLeft"]`);
+                if (searchKeyEl) {
+                    searchKeyEl.classList.remove('pressed');
+                    searchKeyEl.classList.add('tested');
+                }
+                isSearchKeyPressed = false;
+                // Gently ping focus back to the diagnostics application window
+                setTimeout(() => window.focus(), 100);
+            }
+        });
+    </script>
+</body>
+</html>
